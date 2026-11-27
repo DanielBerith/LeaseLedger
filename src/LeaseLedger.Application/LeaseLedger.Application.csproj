@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>LeaseLedger.Application</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Only the provider-neutral EF Core package: services query through ILeaseLedgerDbContext. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\LeaseLedger.Domain\LeaseLedger.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

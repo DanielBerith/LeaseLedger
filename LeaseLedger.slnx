@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/LeaseLedger.Api/LeaseLedger.Api.csproj" />
+    <Project Path="src/LeaseLedger.Application/LeaseLedger.Application.csproj" />
+    <Project Path="src/LeaseLedger.Domain/LeaseLedger.Domain.csproj" />
+    <Project Path="src/LeaseLedger.Infrastructure/LeaseLedger.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/LeaseLedger.IntegrationTests/LeaseLedger.IntegrationTests.csproj" />
+    <Project Path="tests/LeaseLedger.UnitTests/LeaseLedger.UnitTests.csproj" />
+  </Folder>
+</Solution>

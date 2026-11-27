@@ -1,0 +1,82 @@
+### LeaseLedger API — sample requests (VS Code REST Client / Visual Studio / Rider).
+### Start the API with:  dotnet run --project src/LeaseLedger.Api
+### In Development the database is seeded with demo data on first run.
+
+@base = http://localhost:5080
+
+### Health
+GET {{base}}/health
+
+### Properties with unit and occupancy counts
+GET {{base}}/api/properties
+
+### Leases: filter and page (status = Draft | Active | Ended | Terminated)
+GET {{base}}/api/leases?status=Active&page=1&pageSize=20
+
+### Search leases by renter, unit or property
+GET {{base}}/api/leases?search=renter
+
+### Who is behind on rent
+GET {{base}}/api/arrears
+
+### Active leases ending in the next 60 days
+GET {{base}}/api/leases/expiring?days=60
+
+### Run today's billing now (the daily job does this automatically; safe to repeat)
+POST {{base}}/api/billing/run
+
+### --- Walk through a new lease. Paste ids from the responses above. ---
+@propertyId = 00000000-0000-0000-0000-000000000000
+@unitId = 00000000-0000-0000-0000-000000000000
+@renterId = 00000000-0000-0000-0000-000000000000
+@leaseId = 00000000-0000-0000-0000-000000000000
+
+### Create a renter
+POST {{base}}/api/renters
+Content-Type: application/json
+
+{ "name": "Example Renter", "type": "Individual", "email": "renter@example.com" }
+
+### Add a unit
+POST {{base}}/api/properties/{{propertyId}}/units
+Content-Type: application/json
+
+{ "label": "301", "bedrooms": 2 }
+
+### Create a draft lease
+POST {{base}}/api/leases
+Content-Type: application/json
+
+{
+  "unitId": "{{unitId}}",
+  "renterId": "{{renterId}}",
+  "startDate": "2026-12-15",
+  "endDate": "2027-12-14",
+  "monthlyRent": 1450.00,
+  "paymentDueDay": 1,
+  "annualEscalationPercent": 3.5
+}
+
+### Activate it (rejected with 409 Lease.Overlap if the unit has an overlapping active lease)
+POST {{base}}/api/leases/{{leaseId}}/activate
+
+### Rent schedule
+GET {{base}}/api/leases/{{leaseId}}/rent-schedule
+
+### Record a payment
+POST {{base}}/api/leases/{{leaseId}}/payments
+Content-Type: application/json
+
+{ "amount": 1000.00, "method": "BankTransfer", "reference": "TX-0001" }
+
+### Statement
+GET {{base}}/api/leases/{{leaseId}}/statement
+
+### Terminate early (effectiveDate defaults to today)
+POST {{base}}/api/leases/{{leaseId}}/terminate
+Content-Type: application/json
+
+{ "reason": "Renter relocating" }
+
+### Audit trail
+GET {{base}}/api/leases/{{leaseId}}/audit
