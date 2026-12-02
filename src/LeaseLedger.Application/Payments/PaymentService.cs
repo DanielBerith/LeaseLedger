@@ -42,6 +42,21 @@ public sealed class PaymentService(ILeaseLedgerDbContext db, IBusinessClock cloc
         return ToDto(payment, charges.ToDictionary(c => c.Id));
     }
 
+    public async Task<PaymentDto> GetAsync(Guid leaseId, Guid paymentId, CancellationToken cancellationToken)
+    {
+        var payment = await db.Payments.AsNoTracking()
+            .Include(p => p.Allocations)
+            .FirstOrDefaultAsync(p => p.Id == paymentId && p.LeaseId == leaseId, cancellationToken)
+            ?? throw new NotFoundException("Payment", paymentId);
+
+        var chargeIds = payment.Allocations.Select(a => a.ChargeId).Distinct().ToList();
+        var charges = await db.Charges.AsNoTracking()
+            .Where(c => chargeIds.Contains(c.Id))
+            .ToDictionaryAsync(c => c.Id, cancellationToken);
+
+        return ToDto(payment, charges);
+    }
+
     public async Task<IReadOnlyList<PaymentDto>> ListAsync(Guid leaseId, CancellationToken cancellationToken)
     {
         if (!await db.Leases.AnyAsync(l => l.Id == leaseId, cancellationToken))

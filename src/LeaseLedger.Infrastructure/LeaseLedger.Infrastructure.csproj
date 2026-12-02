@@ -13,4 +13,9 @@
     <ProjectReference Include="..\LeaseLedger.Application\LeaseLedger.Application.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Lets the integration tests check the billing schedule calculation directly. -->
+    <InternalsVisibleTo Include="LeaseLedger.IntegrationTests" />
+  </ItemGroup>
+
 </Project>

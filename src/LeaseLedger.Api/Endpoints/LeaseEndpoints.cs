@@ -64,9 +64,13 @@ public static class LeaseEndpoints
         payments.MapPost("/", async (Guid leaseId, RecordPaymentRequest request, PaymentService service, CancellationToken ct) =>
             {
                 var payment = await service.RecordAsync(leaseId, request, ct);
-                return TypedResults.Created($"/api/leases/{leaseId}/payments", payment);
+                return TypedResults.Created($"/api/leases/{leaseId}/payments/{payment.Id}", payment);
             })
             .WithSummary("Record a payment; it is allocated to the oldest unpaid charges first and any excess is kept as credit");
+
+        payments.MapGet("/{paymentId:guid}", async (Guid leaseId, Guid paymentId, PaymentService service, CancellationToken ct) =>
+                TypedResults.Ok(await service.GetAsync(leaseId, paymentId, ct)))
+            .WithSummary("Get one payment and how it was allocated");
 
         payments.MapGet("/", async (Guid leaseId, PaymentService service, CancellationToken ct) =>
                 TypedResults.Ok(await service.ListAsync(leaseId, ct)))
